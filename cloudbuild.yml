@@ -18,7 +18,7 @@ steps:
       - --trigger-http
       - --no-allow-unauthenticated
       - --service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com
-      - --build-service-account=projects/${PROJECT_ID}/serviceAccounts/hello-deploy@${PROJECT_ID}.iam.gserviceaccount.com
+      - --build-service-account=projects/${PROJECT_ID}/serviceAccounts/hello-build@${PROJECT_ID}.iam.gserviceaccount.com
 
 options:
   logging: CLOUD_LOGGING_ONLY
