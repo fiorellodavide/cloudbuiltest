@@ -89,6 +89,15 @@ Per concedere ruoli al service account del trigger dalla console:
    Il ruolo per scrivere i log della build del trigger va assegnato anche
    nel progetto DEV.
 
+In particolare, per concedere a `hello-deploy` di DEV il ruolo
+`roles/cloudfunctions.developer` in PROD:
+
+1. Aprire [IAM del progetto PROD](https://console.cloud.google.com/iam-admin/iam?project=prod-518415).
+2. Cliccare **Concedi accesso** e inserire
+   `hello-deploy@test-518415.iam.gserviceaccount.com` in **Nuove entita**.
+3. Selezionare **Cloud Functions Developer** e salvare. Attendere la
+   propagazione prima di riavviare il trigger.
+
 Tra i ruoli documentati da Google per il deploy di funzioni ci sono quelli
 seguenti. Sono ruoli predefiniti, alcuni ampi, e non rappresentano
 necessariamente il minimo o un elenco completo per il deploy.
@@ -282,11 +291,22 @@ a leggere la configurazione della funzione e a invocare il servizio.
 ## Risoluzione dei problemi
 
 - **`SERVICE_DISABLED` per `cloudfunctions.googleapis.com`:** abilitare Cloud
-  Functions API, attendere qualche minuto e riavviare il trigger.
+  Functions API nel progetto di destinazione. Per PROD, aprire la
+  [pagina dell'API in `prod-518415`](https://console.cloud.google.com/apis/library/cloudfunctions.googleapis.com?project=prod-518415)
+  e cliccare **Abilita**. Attendere qualche minuto e riavviare il trigger.
+  L'attivazione richiede `serviceusage.services.enable` a chi la esegue, non
+  necessariamente a `hello-deploy`.
 - **`SERVICE_DISABLED` per `cloudresourcemanager.googleapis.com`:** abilitare
   Cloud Resource Manager API, attendere e riprovare.
-- **Avviso per `run.googleapis.com` non abilitata:** abilitare Cloud Run Admin
-  API prima di riprovare il deploy.
+- **`cloudfunctions.functions.get` negato in PROD:** concedere a
+  `hello-deploy` di DEV il ruolo `roles/cloudfunctions.developer` nel progetto
+  PROD, come descritto nella sezione sui ruoli di deploy.
+- **API Cloud Run, Cloud Build o Artifact Registry non abilitate in PROD:**
+  abilitare [Cloud Run Admin API](https://console.cloud.google.com/apis/library/run.googleapis.com?project=prod-518415),
+  [Cloud Build API](https://console.cloud.google.com/apis/library/cloudbuild.googleapis.com?project=prod-518415)
+  e [Artifact Registry API](https://console.cloud.google.com/apis/library/artifactregistry.googleapis.com?project=prod-518415).
+  Attendere la propagazione e riavviare il trigger. L'abilitazione richiede
+  `serviceusage.services.enable` a chi la esegue.
 - **Avviso che suggerisce `roles/storage.admin`:** e un ruolo ampio sul
   progetto. Si puo seguire la configurazione documentata da Google oppure
   verificare gli eventuali errori di accesso per restringere le autorizzazioni.
