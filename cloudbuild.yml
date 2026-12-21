@@ -1,4 +1,5 @@
 substitutions:
+  _TARGET_PROJECT_ID: prod-518415
   _REGION: europe-west1
   _RUNTIME_SA: hello-runtime
 
@@ -10,15 +11,15 @@ steps:
       - deploy
       - hello-world
       - --gen2
-      - --project=$PROJECT_ID
+      - --project=${_TARGET_PROJECT_ID}
       - --region=${_REGION}
       - --runtime=python313
       - --source=hello-world
       - --entry-point=hello_world
       - --trigger-http
       - --no-allow-unauthenticated
-      - --service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com
-      - --build-service-account=projects/${PROJECT_ID}/serviceAccounts/hello-build@${PROJECT_ID}.iam.gserviceaccount.com
+      - --service-account=${_RUNTIME_SA}@${_TARGET_PROJECT_ID}.iam.gserviceaccount.com
+      - --build-service-account=projects/${_TARGET_PROJECT_ID}/serviceAccounts/hello-build@${_TARGET_PROJECT_ID}.iam.gserviceaccount.com
 
 options:
   logging: CLOUD_LOGGING_ONLY
