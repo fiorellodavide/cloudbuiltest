@@ -105,15 +105,16 @@ necessariamente il minimo o un elenco completo per il deploy.
 | Ruolo | Utilizzo |
 | --- | --- |
 | `roles/cloudfunctions.developer` | Creare e aggiornare la funzione. |
+| roles/cloudfunctions.admin                                 |                                  |
 | `roles/run.admin` | Gestire il servizio Cloud Run associato. |
-| `roles/storage.admin` | Gestire risorse Cloud Storage; a livello progetto include tutti i bucket. |
 | `roles/logging.logWriter` | Scrivere i log della build. |
 
 Per ridurre i privilegi, valutare gli ambiti e i permessi effettivamente
 necessari; un set minimo non e stato verificato per questo progetto.
-La build del trigger potrebbe richiedere la lettura del bucket sorgente:
-`roles/storage.objectViewer` sul bucket consente la lettura ed e gia coperto
-da `roles/storage.admin` se quest'ultimo si applica al medesimo bucket.
+Un deploy e riuscito senza assegnare `roles/storage.admin` a `hello-deploy`:
+non assegnarlo automaticamente. La build del trigger potrebbe comunque
+richiedere la lettura del bucket sorgente; valutare
+`roles/storage.objectViewer` sul bucket interessato se necessario.
 
 L'assegnazione di `roles/iam.serviceAccountUser` a `hello-deploy` su
 `hello-runtime`, descritta sopra, e separata dai ruoli sul progetto.
@@ -145,8 +146,7 @@ Per assegnare da PowerShell i ruoli elencati sopra e autorizzare
 ```powershell
 $Roles = @(
   "roles/cloudfunctions.developer",
-  "roles/run.admin",
-  "roles/storage.admin"
+  "roles/run.admin"
 )
 foreach ($Role in $Roles) {
   gcloud projects add-iam-policy-binding $ProdProjectId --member="serviceAccount:$DeploySA" --role=$Role
@@ -308,8 +308,8 @@ a leggere la configurazione della funzione e a invocare il servizio.
   Attendere la propagazione e riavviare il trigger. L'abilitazione richiede
   `serviceusage.services.enable` a chi la esegue.
 - **Avviso che suggerisce `roles/storage.admin`:** e un ruolo ampio sul
-  progetto. Si puo seguire la configurazione documentata da Google oppure
-  verificare gli eventuali errori di accesso per restringere le autorizzazioni.
+  progetto. Un deploy e riuscito senza assegnarlo a `hello-deploy`; verificare
+  eventuali errori di accesso prima di concedere autorizzazioni aggiuntive.
 - **`iam.serviceAccounts.actAs` negato:** controllare sul log quale account
   richiede l'autorizzazione e chi la deve ricevere. Se l'account indicato e
   `hello-build`, concedere a `hello-deploy` il ruolo
