@@ -1,0 +1,23 @@
+substitutions:
+  _REGION: europe-west1
+  _RUNTIME_SA: hello-runtime
+
+steps:
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - functions
+      - deploy
+      - hello-world
+      - --gen2
+      - --project=$PROJECT_ID
+      - --region=${_REGION}
+      - --runtime=python313
+      - --source=hello-world
+      - --entry-point=hello_world
+      - --trigger-http
+      - --no-allow-unauthenticated
+      - --service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY
