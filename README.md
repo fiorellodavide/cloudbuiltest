@@ -164,15 +164,21 @@ nell'immagine container della funzione.
 `cloudbuild.yml` configura esplicitamente `hello-build` di PROD per questa
 build con `--build-service-account`, anziche usare l'account predefinito.
 
-`hello-build` deve poter leggere i sorgenti dai bucket della funzione
-(`roles/storage.objectViewer` sui bucket interessati), scrivere i log
-(`roles/logging.logWriter` sul progetto) e pubblicare l'immagine nel
-repository Artifact Registry. Per assegnare a `hello-build` l'accesso di
-scrittura al repository e verificare gli ambiti raccomandati, vedere la
-[configurazione del service account di build](https://cloud.google.com/functions/docs/building#provide_a_service_account_for_building_functions).
+#### Ruoli del service account di build
+
+Google documenta i seguenti ruoli per `hello-build`:
+
+| Ruolo | Ambito | Utilizzo |
+| --- | --- | --- |
+| `roles/logging.logWriter` | Progetto PROD | Scrivere i log della build. |
+| `roles/storage.objectViewer` | Bucket dei sorgenti interessati in PROD | Leggere i sorgenti della funzione. |
+| `roles/artifactregistry.writer` | Repository delle immagini interessati in PROD | Pubblicare l'immagine della funzione. |
+
+Per i bucket e i repository necessari nella configurazione predefinita, vedere
+la [guida Google alla configurazione del service account di build](https://cloud.google.com/functions/docs/building#provide_a_service_account_for_building_functions).
 Verificare inoltre gli eventuali permessi di utilizzo dell'account e dei
-service agent richiesti dal progetto. I ruoli sopra elencati non costituiscono
-una verifica che la build abbia gia tutti i permessi necessari.
+service agent richiesti dal progetto. Non e stato verificato che questi ruoli
+siano gia assegnati o sufficienti per il deploy nel progetto.
 
 Separare gli account permette di limitare i rispettivi ruoli; tuttavia,
 `hello-deploy` puo avviare build come `hello-build`, quindi la separazione non
