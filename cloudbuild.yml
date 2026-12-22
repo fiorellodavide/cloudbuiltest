@@ -2,20 +2,23 @@ substitutions:
   _TARGET_PROJECT_ID: prod-518415
   _REGION: europe-west1
   _AR_REPOSITORY: cloud-run
+  _BUILD_SA: hello-build
   _RUNTIME_SA: hello-runtime
 
 steps:
-  - name: gcr.io/cloud-builders/docker
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
     args:
-      - build
-      - --tag
-      - ${_REGION}-docker.pkg.dev/${_TARGET_PROJECT_ID}/${_AR_REPOSITORY}/hello-world:${BUILD_ID}
+      - builds
+      - submit
       - hello-world
-
-  - name: gcr.io/cloud-builders/docker
-    args:
-      - push
-      - ${_REGION}-docker.pkg.dev/${_TARGET_PROJECT_ID}/${_AR_REPOSITORY}/hello-world:${BUILD_ID}
+      - --project=${_TARGET_PROJECT_ID}
+      - --region=${_REGION}
+      - --service-account=projects/${_TARGET_PROJECT_ID}/serviceAccounts/${_BUILD_SA}@${_TARGET_PROJECT_ID}.iam.gserviceaccount.com
+      - --tag=${_REGION}-docker.pkg.dev/${_TARGET_PROJECT_ID}/${_AR_REPOSITORY}/hello-world:${BUILD_ID}
+      - --default-buckets-behavior=regional-user-owned-bucket
+      - --suppress-logs
+      - --timeout=1200s
 
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud
@@ -32,3 +35,5 @@ steps:
 
 options:
   logging: CLOUD_LOGGING_ONLY
+
+timeout: 1500s
