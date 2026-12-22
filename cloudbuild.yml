@@ -1,25 +1,34 @@
 substitutions:
   _TARGET_PROJECT_ID: prod-518415
   _REGION: europe-west1
+  _AR_REPOSITORY: cloud-run
   _RUNTIME_SA: hello-runtime
 
 steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --tag
+      - ${_REGION}-docker.pkg.dev/${_TARGET_PROJECT_ID}/${_AR_REPOSITORY}/hello-world:${BUILD_ID}
+      - hello-world
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${_TARGET_PROJECT_ID}/${_AR_REPOSITORY}/hello-world:${BUILD_ID}
+
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud
     args:
-      - functions
+      - run
       - deploy
       - hello-world
-      - --gen2
       - --project=${_TARGET_PROJECT_ID}
       - --region=${_REGION}
-      - --runtime=python313
-      - --source=hello-world
-      - --entry-point=hello_world
-      - --trigger-http
+      - --platform=managed
+      - --image=${_REGION}-docker.pkg.dev/${_TARGET_PROJECT_ID}/${_AR_REPOSITORY}/hello-world:${BUILD_ID}
       - --no-allow-unauthenticated
       - --service-account=${_RUNTIME_SA}@${_TARGET_PROJECT_ID}.iam.gserviceaccount.com
-      - --build-service-account=projects/${_TARGET_PROJECT_ID}/serviceAccounts/hello-build@${_TARGET_PROJECT_ID}.iam.gserviceaccount.com
 
 options:
   logging: CLOUD_LOGGING_ONLY
